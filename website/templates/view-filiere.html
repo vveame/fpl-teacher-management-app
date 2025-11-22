@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %} {{ filiere.abbreviation }} {% endblock %}
+{% block content %}
+<div class="tab_box">
+    <button class="tab_btn active">Accueil</button>
+    <button class="tab_btn">Modules</button>
+</div>
+<div class="contents">
+    <div class="container">
+        <div class="tab-content active form-section">
+            <h2>Accueil</h2>
+            <div class="form-group">
+                <label for="intitule">Intitulé :</label>
+                <span id="intitule">{{filiere.intitule}}</span>
+            </div>
+            <div class="form-group">
+                <label for="type">Type :</label>
+                {% if filiere.type == 'LF' %}
+                    <span id="type">Licence fondamentale</span>
+                {% elif filiere.type == 'LP' %}
+                    <span id="type">Licence Professionnelle</span>
+                {% elif filiere.type == 'M' %}
+                    <span id="type">Master</span>
+                {% else %}
+                    <span id="type">Master spécialisé</span>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="departement">Département :</label>
+                <span id="departement">{{filiere.departement_name}}</span>
+            </div>
+            <div class="form-group">
+                <label for="intitule">Chef de filière :</label>
+                <span id="intitule">
+                    {% if filiere.get_chef() %}
+                        {{ filiere.get_chef().lastname }} {{ filiere.get_chef().firstname }}
+                    {% else %}
+                        <span style="color: red;">NONE</span>
+                    {% endif %}
+                </span>
+            </div>
+            <div class="form-group">
+                <label for="intitule">Nombre de modules :</label>
+                {% if module_count == 0 %}
+                    <span id="intitule" style="color: red;">
+                {% else %}
+                    <span id="intitule">
+                {% endif %}
+                    {{module_count}}
+                    </span>
+            </div>
+        </div>
+        <div class="tab-content form-section">
+            <h2>Modules</h2>
+            <div class="form-group">
+                <table id="mytable">
+                    <thead>
+                        <tr>
+                            <td>
+                                <input type="text" class="search-bar" id="search0" onkeyup="filterTable(0)" placeholder="Search by departement...">
+                            </td>
+                            <td>
+                                <input type="text" class="search-bar" id="search1" onkeyup="filterTable(1)" placeholder="Search by code...">
+                            </td>
+                            <td>
+                                <input type="text" class="search-bar" id="search2" onkeyup="filterTable(2)" placeholder="Search by name...">
+                            </td>
+                            <td>
+                                <input type="text" class="search-bar" id="search3" onkeyup="filterTable(3)" placeholder="Search by coordonnateur...">
+                            </td>
+                            <td></td>
+                        </tr>
+                    </thead>
+                    <tbody id="enseignants-table-body">
+                        <tr >
+                            <th>Département</th>
+                            <th>Numéro d'ordre</th>
+                            <th>Intitulé</th>
+                            <th>Coordonnateur</th>
+                            <th></th>
+                        </tr>
+                        {% set matching_modules = all_modules | selectattr('filiere', 'equalto', filiere._id) | list %}
+                        {% if matching_modules %}
+                            {% for module in matching_modules %}
+                                <tr>
+                                    <td>{{module.departement_name}}</td>
+                                    <td>{{module.code}}</td>
+                                    <td>{{module.intitule}}</td>
+                                    <td>
+                                        {% if module.get_coord() and module.isAff == 2 %}
+                                            {{module.get_coord().lastname}} {{module.get_coord().firstname}}
+                                        {% else %}
+                                            <span style="color: red;">NONE</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="button-container">
+                                        <a class="button view-button" href="/view_module?data={{ module._id }}" role="button"></a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="5" style="color: red; font-weight: bold;">Aucun module disponible</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %} Enseignants {% endblock %}
+{% block content %}
+<label class="title">Gestion des enseignants</label>
+<table id="mytable">
+    <thead>
+        <tr>
+            <td>
+                <select id="departement" name="departement" onchange="filterTableByDepartment()">
+                    <option value="All">All</option>
+                        {% for departement in all_departements %}
+                            <option value="{{ departement._id }}">{{ departement.intitule }}</option>
+                        {% endfor %}
+                </select>
+            </td>
+            <td>
+                <input type="text" class="search-bar" id="search1" onkeyup="filterTable(1)" placeholder="Search by last name...">
+            </td>
+            <td>
+                <input type="text" class="search-bar" id="search2" onkeyup="filterTable(2)" placeholder="Search by first name...">
+            </td>
+            <td>
+                <input type="text" class="search-bar" id="search3" onkeyup="filterTable(3)" placeholder="Search by grade...">
+            </td>
+            <td>
+                <a href="{{url_for('views.ajout_enseignant')}}">
+                    <button class="button add-button" title="Ajouter Enseignant"></button>
+                </a>
+            </td>
+        </tr>
+    </thead>
+    <tbody id="enseignants-table-body">
+        <tr>
+            <th>Département</th>
+            <th>Nom</th>
+            <th>Prénom</th>
+            <th>Grade</th>
+            <th></th>
+        </tr>
+        {% for enseignant in all_enseignants %}
+            <tr data-department="{{ enseignant.departement }}">
+                <td>{{ enseignant.departement_name }}</td>
+                <td>{{ enseignant.lastname }}</td>
+                <td>{{ enseignant.firstname }}</td>
+                {% if enseignant.grade == 'MC_A' %}
+                <td> MC - Grade A </td>
+                {% elif enseignant.grade == 'MC_B' %}
+                <td> MC - Grade B </td>
+                {% elif enseignant.grade == 'MC_C' %}
+                <td> MC - Grade C </td>
+                {% elif enseignant.grade == 'MCH_A' %}
+                <td> MCH - Grade A </td>
+                {% elif enseignant.grade == 'MCH_B' %}
+                <td> MCH - Grade B </td>
+                {% elif enseignant.grade == 'MCH_C' %}
+                <td> MCH - Grade C </td>
+                {% elif enseignant.grade == 'PES_A' %}
+                <td>PES - Grade A</td>
+                {% elif enseignant.grade == 'PES_B' %}
+                <td>PES - Grade B</td>
+                {% elif enseignant.grade == 'PES_C' %}
+                <td>PES - Grade C</td>
+                {% elif enseignant.grade == 'PES_D' %}
+                <td>PES - Grade D</td>
+                {% endif %}
+                <td class="button-container">
+                    <a class="button view-button" href="{{url_for('views.profil_enseignant', data=enseignant._id)}}" role="button" title=""></a>
+                    <a class="button mod-button" href="{{url_for('views.modify_enseignant', data=enseignant._id)}}" role="button"></a>
+                    <form action="{{ url_for('views.delete_enseignant') }}" method="post" onsubmit="return confirm('Are you sure you want to delete this enseignant from the database?')">
+                        <input type="hidden" name="enseignant_id" value="{{ enseignant._id }}">
+                        <button type="submit" class="button delete-button" title="Supprimer Enseignant"></button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

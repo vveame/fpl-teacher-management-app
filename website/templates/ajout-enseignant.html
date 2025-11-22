@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %} Ajouter Enseignant {% endblock %}
+{% block extra_css %} 
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ajout.css') }}">
+{% endblock %}
+{% block content %}
+<div class="container">
+    <form method="post">
+        <h1>Enseignant Form</h1>
+        <div class="form-section">
+            <h3>Informations personnelles</h3>
+            <div class="form-group">
+                <label for="lastname">Nom <span style="color: red;" >*</span></label>
+                <input type="text" id="lastname" name="lastname" required>
+            </div>
+            <div class="form-group">
+                <label for="firstname">Prénom <span style="color: red;" >*</span></label>
+                <input type="text" id="firstname" name="firstname" required>
+            </div>
+            <div class="form-group">
+                <label for="sexe">Sexe <span style="color: red;" >*</span></label>
+                <select id="sexe" name="sexe" required>
+                    <option value="male">Masculin</option>
+                    <option value="female">Féminin</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="birthday">Date de naissance <span style="color: red;" >*</span></label>
+                <input type="date" id="birthday" name="birthday" required>
+            </div>
+            <div class="form-group">
+                <label for="family">Situation familiale <span style="color: red;" >*</span></label>
+                <select id="family" name="family" required>
+                    <option value="">--None--</option>
+                    <option value="Célibataire">Célibataire</option>
+                    <option value="Marié(e)">Marié(e)</option>
+                    <option value="Divorcé(e)">Divorcé(e)</option>
+                    <option value="Veuf/Veuve">Veuf/Veuve</option>
+                    <option value="Séparé(e)">Séparé(e)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="mobile">Tel <span style="color: red;" >*</span> </label>
+                <input type="tel" id="mobile" name="mobile" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email institutionnel <span style="color: red;" >*</span></label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            <div class="form-group">
+                <label for="address">Adresse <span style="color: red;" >*</span></label>
+                <input type="text" id="address" name="address" required>
+            </div>
+        </div>
+        <div class="form-section">
+            <h3>Informations Professionnelles</h3>
+            <div class="form-group">
+                <label for="recruitment_date">Date de recrutement <span style="color: red;" >*</span></label>
+                <input type="date" id="recruitment_date" name="recruitment_date" required>
+            </div>
+            <div class="form-group">
+                <label for="grade">Grade <span style="color: red;" >*</span></label>
+                <select id="grade" name="grade" required>
+                    <option value="None">--None--</option>
+                    <option value="MC_A">Maître de Conférences (MC) - Grade A</option>
+                    <option value="MC_B">Maître de Conférences (MC) - Grade B</option>
+                    <option value="MC_C">Maître de Conférences (MC) - Grade C</option>
+                    <option value="MCH_A">Maître de Conférences Habilité (MCH) - Grade A</option>
+                    <option value="MCH_B">Maître de Conférences Habilité (MCH) - Grade B</option>
+                    <option value="MCH_C">Maître de Conférences Habilité (MCH) - Grade C</option>
+                    <option value="PES_A">Professeur de l’Enseignement Supérieur (PES) - Grade A</option>
+                    <option value="PES_B">Professeur de l’Enseignement Supérieur (PES) - Grade B</option>
+                    <option value="PES_C">Professeur de l’Enseignement Supérieur (PES) - Grade C</option>
+                    <option value="PES_D">Professeur de l’Enseignement Supérieur (PES) - Grade D</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-section">
+            <h3>Informations Pédagogiques</h3>
+            <div class="form-group">
+                <label for="departement">Département <span style="color: red;" >*</span></label>
+                <select name="departement" id="departement" onchange="updateFiliereOptions()" required>
+                    <option value="None">--None--</option>
+                    {% for departement in departements %}
+                        <option value="{{ departement._id }}">{{ departement.intitule }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="specialty">Spécialité</label>
+                <input type="text" id="specialty" name="specialty">
+            </div>
+            <div class="form-group">
+                <label for="responsibility">Responsabilités pédagogiques</label>
+                <select name="responsibility" id="responsibility" onchange="toggleMoreFields0()">
+                    <option value="None">--None--</option>
+                    <option value="ChefDep">Chef de département</option>
+                    <option value="ChefFil">Coordonnateur de filière</option>
+                </select>
+            </div>
+            <div class="form-group" id="filiere_associated" style="display:none;">
+                <label for="filiere_associated">Filière <span style="color: red;" >*</span></label>
+                <select name="filiere_associated" id="filiere_associated">
+                    <option value="None">--None--</option>
+                    {% for filiere in all_filieres %}
+                        <option value="{{ filiere._id }}" class="filiere-option" data-departement="{{ filiere.departement }}">{{ filiere.intitule }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" id="date_debut_group" style="display:none;">
+                <label for="date_debut_resp">Date début <span style="color: red;" >*</span></label>
+                <input type="date" id="date_debut_resp" name="date_debut_resp">
+            </div>
+            <div class="form-group" id="date_fin_group" style="display:none;">
+                <label for="date_fin_resp">Date fin <span style="color: red;" >*</span></label>
+                <input type="date" id="date_fin_resp" name="date_fin_resp">
+            </div>
+        </div>
+        <div class="form-section">
+            <h3>Recherche Scientifique</h3>
+            <div class="form-group">
+                <label for="recherche">Labo/ équipe de recherche</label>
+                <select name="recherche" id="recherche" onchange="toggleMoreFields()">
+                    <option value="None">--None--</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="form-group" id="intitule_recherche_group" style="display:none;">
+                <label for="intitule_recherche">Intitulé <span style="color: red;" >*</span></label>
+                <input type="text" id="intitule_recherche" name="intitule_recherche">
+            </div>
+            <div class="form-group" id="etablissement_recherche_group" style="display:none;">
+                <label for="etablissement_recherche">Etablissement d’attache <span style="color: red;" >*</span></label>
+                <input type="text" id="etablissement_recherche" name="etablissement_recherche">
+            </div>
+            <div class="form-group" id="publication_recherche_group" style="display:none;">
+                <label for="publication_recherche">Publications scientifique <span style="color: red;" >*</span></label>
+                <textarea id="publication_recherche" name="publication_recherche"></textarea>
+            </div>
+            <div class="form-group" id="departement_recherche_group" style="display:none;">
+                <label for="departement_recherche">Département<span style="color: red;" >*</span></label>
+                <select name="departement_recherche" id="departement_recherche">
+                    <option value="None">--None--</option>
+                    {% for departement in departements %}
+                        <option value="{{ departement._id }}">{{ departement.intitule }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <button type="submit">Submit</button>
+    </form>
+</div>
+{% endblock %}

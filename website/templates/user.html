@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %} Utilisateurs {% endblock %}
+{% block content %}
+<label class="title">Gestion des utilisateurs</label>
+<table id="mytable">
+    <thead>
+        <tr>
+            <td>
+                <input type="text" class="search-bar" id="search0" onkeyup="filterTable(0)" placeholder="Search by first name...">
+            </td>
+            <td>
+                <input type="text" class="search-bar" id="search1" onkeyup="filterTable(1)" placeholder="Search by last name...">
+            </td>
+            <td>
+                <input type="text" class="search-bar" id="search2" onkeyup="filterTable(2)" placeholder="Search by role...">
+            </td>
+            <td>
+                <input type="text" class="search-bar" id="search3" onkeyup="filterTable(3)" placeholder="Search by email...">
+            </td>
+            <td>
+                <a href="/ajout_user">
+                    <button class="button add-button" title="Ajouter Utilisateur"></button>
+                </a>
+            </td>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <th>Nom</th>
+            <th>Prènom</th>
+            <th>Role</th>
+            <th>email</th>
+            <th></th>
+        </tr>
+        {% for user in all_users %}
+            <tr>
+                <td>{{ user.lastname }}</td>
+                <td>{{ user.firstname }}</td>
+                <td>{{ user.role }}</td>
+                <td>{{ user.email }}</td>
+                <td>
+                    <form action="{{url_for('auth.delete_user')}}" method="post" onsubmit="return confirm('Are you sure you want to confirm this operation?')">
+                        <input type="hidden" name="user_id" value="{{ user._id }}">
+                        <button type="submit" class="button delete-button" title="Supprimer User"></button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

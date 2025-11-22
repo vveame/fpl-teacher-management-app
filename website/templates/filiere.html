@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %} Filieres {% endblock %}
+{% block content %}
+<label class="title">Gestion des filières</label>
+<table id="mytable">
+    <thead>
+        <tr>
+            <td>
+                <select id="departement" name="departement" onchange="filterTableByDepartment()">
+                    <option value="All">All</option>
+                        {% for departement in all_departements %}
+                            <option value="{{ departement._id }}">{{ departement.intitule }}</option>
+                        {% endfor %}
+                </select>
+            </td>
+            <td>
+                <input type="text" class="search-bar" id="search1" onkeyup="filterTable(1)" placeholder="Search by name...">
+            </td>
+            <td>
+                <input type="text" class="search-bar" id="search2" onkeyup="filterTable(2)" placeholder="Search by type...">
+            </td>
+            <td>
+                <input type="text" class="search-bar" id="search3" onkeyup="filterTable(3)" placeholder="Search by chef de filière...">
+            </td>
+            <td>
+                <a href="{{url_for('views.ajout_filiere')}}">
+                    <button class="button add-button" title="Ajouter Filiere"></button>
+                </a>
+            </td>
+        </tr>
+    </thead>
+    <tbody id="enseignants-table-body">
+        <tr>
+            <th>Département</th>
+            <th>Intitulé</th>
+            <th>Type</th>
+            <th>Chef de filière</th>
+            <th></th>
+        </tr>
+        {% for filiere in all_filieres %}
+            <tr data-department="{{ filiere.departement }}">
+                <td>{{ filiere.departement_name }}</td>
+                <td>{{ filiere.intitule }}</td>
+                {% if filiere.type == 'LF' %}
+                    <td>Licence fondamentale</td>
+                {% elif filiere.type == 'LP' %}
+                    <td>Licence Professionnelle</td>
+                {% elif filiere.type == 'M' %}
+                    <td>Master</td>
+                {% else %}
+                    <td>Master spécialisé</td>
+                {% endif %}
+                <td>
+                    {% if filiere.get_chef() %}
+                        {{ filiere.get_chef().lastname }} {{ filiere.get_chef().firstname }}
+                    {% else %}
+                        <span style="color: red;">NONE</span>
+                    {% endif %}
+                </td>
+                <td class="button-container">
+                    <a class="button view-button" href="{{url_for('views.view_filiere', data=filiere._id)}}" role="button"></a>
+                    <a class="button mod-button" href="{{url_for('views.modify_filiere', data=filiere._id)}}" role="button"></a>
+                    <form action="{{ url_for('views.delete_filiere') }}" method="post" onsubmit="return confirm('Are you sure you want to delete this filiere from the database?')">
+                        <input type="hidden" name="filiere_id" value="{{ filiere._id }}">
+                        <button type="submit" class="button delete-button" title="Supprimer Filière"></button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

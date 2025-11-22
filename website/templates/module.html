@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %} Modules {% endblock %}
+{% block content %}
+<div class="header-container">
+    <label class="title">Gestion des modules</label>
+    <a role="button" href="{{url_for('views.module_attente')}}" class="button small-button">Révision des Modules en Attente</a>
+</div>
+<table id="mytable">
+    <thead>
+        <tr>
+            <td>
+                <select id="departement" name="filiere" onchange="filterTableByDepartment()">
+                    <option value="All">All</option>
+                        {% for filiere in all_filieres %}
+                            <option value="{{ filiere._id }}">{{ filiere.intitule }}</option>
+                        {% endfor %}
+                </select>
+            </td>
+            <td>
+                <input type="text" class="search-bar" id="search1" onkeyup="filterTable(1)" placeholder="Search by code...">
+            </td>
+            <td>
+                <input type="text" class="search-bar" id="search2" onkeyup="filterTable(2)" placeholder="Search by name...">
+            </td>
+            <td>
+                <input type="text" class="search-bar" id="search3" onkeyup="filterTable(3)" placeholder="Search by coordonnateur...">
+            </td>
+            <td>
+                <a href="{{url_for('views.ajout_module')}}">
+                    <button class="button add-button" title="Ajouter Module"></button>
+                </a>
+            </td>
+        </tr>
+    </thead>
+    <tbody id="enseignants-table-body">
+        <tr>
+            <th>Filière</th>
+            <th>Numéro d’ordre</th>
+            <th>Intitulé</th>
+            <th>Coordonnateur</th>
+            <th></th>
+        </tr>
+        {% for module in all_modules %}
+                <tr data-department="{{ module.filiere }}">
+                    <td>{{module.filiere_name}}</td>
+                    <td>{{module.code}}</td>
+                    <td>{{module.intitule}}</td>
+                    <td>
+                        {% if module.get_coord() and module.isAff == 2 %}
+                            {{module.get_coord().lastname}} {{module.get_coord().firstname }}
+                        {% else %}
+                            <span style="color: red;">NONE</span>
+                        {% endif %}
+                    </td>
+                    <td class="button-container">
+                        <a class="button view-button" href="{{url_for('views.view_module', data=module._id)}}" role="button"></a>
+                        <a class="button mod-button" href="{{url_for('views.modify_module', data=module._id)}}" role="button"></a>
+                        <form action="{{ url_for('views.delete_module') }}" method="post" onsubmit="return confirm('Are you sure you want to delete this module from the database?')">
+                            <input type="hidden" name="module_id" value="{{ module._id }}">
+                            <button type="submit" class="button delete-button" title="Supprimer Module"></button>
+                        </form>
+                    </td>
+                </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

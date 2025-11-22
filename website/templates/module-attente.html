@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %} Modules en attente{% endblock %}
+{% block content %}
+<label class="title">Module(s) en attente de validation.</label>
+<table id="mytable">
+    <thead>
+        <tr>
+            <td>
+                <select id="filiere" name="filiere" onchange="filterTableByDepartment()">
+                    <option value="All" {% if selected_filiere == 'All' %} selected {% endif %}>All</option>
+                        {% for filiere in filieres %}
+                            <option value="{{ filiere.intitule }}" {% if filiere.intitule == selected_filiere %} selected {% endif %}>{{ filiere.intitule }}</option>
+                        {% endfor %}
+                </select>
+            </td>
+            <td>
+                <input type="text" class="search-bar" id="search1" onkeyup="filterTable(1)" placeholder="Search by code...">
+            </td>
+            <td>
+                <input type="text" class="search-bar" id="search2" onkeyup="filterTable(2)" placeholder="Search by name...">
+            </td>
+            <td>
+                <input type="text" class="search-bar" id="search3" onkeyup="filterTable(3)" placeholder="Search by enseignant...">
+            </td>
+            <td></td>
+        </tr>
+    </thead>
+    <tbody id="enseignants-table-body">
+        <tr>
+            <th>Filiere</th>
+            <th>Code</th>
+            <th>Intitule</th>
+            <th>Enseignant Affilié</th>
+            <th></th>
+        </tr>
+{% if no_modules_found %}
+        <tr>
+            <td style="color: red; font-weight: bold;" colspan="5">Aucun module en attente.</td>
+        </tr>
+{% else %}
+        {% for module in modules %}
+            {% if module.enseignant and module.isAff == 1 %}
+                <tr data-department="{{ module.filiere }}">
+                    <td>{{ module.departement_name }}</td>
+                    <td>{{ module.code }}</td>
+                    <td>{{ module.intitule }}</td>
+                    <td>{{ module.get_coord().lastname }} {{ module.get_coord().firstname }}</td>
+                    <td class="button-container">
+                        <form action="{{url_for('views.valider_module')}}" method="post" onsubmit="return confirm('Are you sure you want to confirm this operation?')">
+                            <input type="hidden" name="module_id" value="{{ module._id }}">
+                            <button type="submit" class="button validate-button" title="Valider Module"></button>
+                        </form>
+                        <form action="{{url_for('views.refuser_module')}}" method="post" onsubmit="return confirm('Are you sure you want to confirm this operation?')">
+                            <input type="hidden" name="module_id" value="{{ module._id }}">
+                            <button type="submit" class="button refuse-button" title="Refuser Module"></button>
+                        </form>
+                    </td>
+                </tr>
+            {% endif %}
+        {% endfor %}
+{% endif %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %} Modules {% endblock %}
+{% block content %}
+<div class="header-container">
+    <label class="title">Gestion des modules</label>
+    <a role="button" href="{{url_for('views.assigner_module', data=chef._id)}}" class="button small-button">Assigner des Modules</a>
+</div>
+<table id="mytable">
+    <thead>
+        <tr>
+            <td>
+                <select id="departement" name="filiere" onchange="filterTableByDepartment()">
+                    <option value="All">All</option>
+                        {% for filiere in all_filieres %}
+                            <option value="{{ filiere._id }}">{{ filiere.intitule }}</option>
+                        {% endfor %}
+                </select>
+            </td>
+            <td>
+                <input type="text" class="search-bar" id="search1" onkeyup="filterTable(1)" placeholder="Search by code...">
+            </td>
+            <td>
+                <input type="text" class="search-bar" id="search2" onkeyup="filterTable(2)" placeholder="Search by name...">
+            </td>
+            <td>
+                <input type="text" class="search-bar" id="search3" onkeyup="filterTable(3)" placeholder="Search by coordonnateur...">
+            </td>
+            <td>
+                <input type="text" class="search-bar" id="search4" onkeyup="filterTable(4)" placeholder="Search by status...">
+            </td>
+            <td></td>
+        </tr>
+    </thead>
+    <tbody id="enseignants-table-body">
+        <tr>
+            <th>Filière</th>
+            <th>Numéro d’ordre</th>
+            <th>Intitulé</th>
+            <th>Coordonnateur</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+{% if no_modules_found %}
+        <tr>
+            <td style="color: red; font-weight: bold;" colspan="6">Aucun module dans votre département.</td>
+        </tr>
+{% else %}
+        {% for module in all_modules %}
+            <tr data-department="{{ module.filiere }}">
+                <td>{{module.filiere_name}}</td>
+                <td>{{module.code}}</td>
+                <td>{{module.intitule}}</td>
+                <td>
+                    {% if module.get_coord() %}
+                        {{module.get_coord().lastname }} {{module.get_coord().firstname }}
+                    {% else %}
+                        <span style="color: red;">NONE</span>
+                    {% endif %}
+                </td>
+                {% if module.isAff == 0 %}
+                    <td style="color: red;" > (unassigned) </td>
+                {% elif module.isAff == 1 %}
+                    <td style="color: orange;" > (pending validation) </td>
+                {% elif module.isAff == 2 %}
+                    <td style="color: green;" > (validated) </td>
+                {% endif %}
+                <td class="button-container">
+                    <a class="button view-button" href="{{url_for('views.view_module', data=module._id)}}" role="button"></a>
+                    <a class="button plan-button" href="{{url_for('views.planifier', data=module._id)}}" role="button"></a>
+                    {% if module.isAff == 1 or module.isAff == 2 %}
+                    <form action="{{url_for('views.desassigner_module')}}" method="post" onsubmit="return confirm('Are you sure you want to confirm this operation?')">
+                        <input type="hidden" name="module_id" value="{{ module._id }}">
+                        <button type="submit" class="button refuse-button" title="Supprimer Module"></button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+{% endif %}
+    </tbody>
+</table>
+{% endblock %}

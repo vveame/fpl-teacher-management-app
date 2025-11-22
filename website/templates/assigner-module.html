@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %} Assigner Module {% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ajout.css') }}">
+{% endblock %}
+{% block content %}
+<form method="post">
+    <label class="title">Assigner un module à un enseignant</label class="title">
+    <div class="table-container">
+        <table class="small-table">
+            <thead>
+                <tr>
+                    <td colspan="5" style="font-weight: bold; color: red;">Sélectionner un module ></td>
+                </tr>
+                <tr>
+                    <td>
+                        <select id="departement" name="filiere" onchange="filterTableByDepartment()">
+                            <option value="All">All</option>
+                                {% for filiere in all_filieres %}
+                                    <option value="{{ filiere._id }}">{{ filiere.intitule }}</option>
+                                {% endfor %}
+                        </select>
+                    </td>
+                    <td>
+                        <input type="text" class="search-bar" id="search1" onkeyup="filterTable(1)" placeholder="Search by code...">
+                    </td>
+                    <td>
+                        <input type="text" class="search-bar" id="search2" onkeyup="filterTable(2)" placeholder="Search by name...">
+                    </td>
+                    <td></td>
+                </tr>
+            </thead>
+            <tbody id="enseignants-table-body">
+                <tr>
+                    <th>Filière</th>
+                    <th>Numéro d’ordre</th>
+                    <th>Intitulé</th>
+                    <th></th>
+                </tr>
+        {% if no_modules_found %}
+                <tr>
+                    <td style="color: red; font-weight: bold;" colspan="5">Aucun module dans votre département.</td>
+                </tr>
+        {% else %}
+                {% for module in all_modules %}
+                    {% if module.isAff == 0 %}
+                        <tr data-department="{{ module.filiere }}">
+                            <td>{{module.filiere_name}}</td>
+                            <td>{{module.code}}</td>
+                            <td>{{module.intitule}}</td>
+                            <td>
+                                <input type="checkbox" name="module" value="{{module._id}}">
+                            </td>
+                        </tr>
+                    {% endif %}
+                {% endfor %}
+        {% endif %}
+            </tbody>
+        </table>
+        
+        <table class="small-table">
+            <thead>
+                <tr>
+                    <td colspan="5" style="font-weight: bold; color: red;">Sélectionner un enseignant ></td>
+                </tr>
+                <tr>
+                    <td>
+                        <input type="text" class="search-bar" id="search0" onkeyup="filterTable(0)" placeholder="Search by last name...">
+                    </td>
+                    <td>
+                        <input type="text" class="search-bar" id="search1" onkeyup="filterTable(1)" placeholder="Search by first name...">
+                    </td>
+                    <td>
+                        <input type="text" class="search-bar" id="search2" onkeyup="filterTable(2)" placeholder="Search by grade...">
+                    </td>
+                    <td></td>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Grade</th>
+                    <th></th>
+                </tr>
+    {% if no_enseignants_found %}
+        <tr>
+            <td style="color: red; font-weight: bold;" colspan="5">Aucun enseignant dans votre département.</td>
+        </tr>
+    {% else %}
+                {% for enseignant in all_enseignants %}
+                    <tr>
+                        <td>{{ enseignant.lastname }}</td>
+                        <td>{{ enseignant.firstname }}</td>
+                        <td>{{ enseignant.grade }}</td>
+                        <td>
+                            <input type="radio" name="enseignant" value="{{enseignant._id}}">
+                        </td>
+                    </tr>
+                {% endfor %}
+    {% endif %}
+            </tbody>
+        </table>
+    </div>
+    <button type="submit">Affecter Module</button>
+</form>
+{% endblock %}

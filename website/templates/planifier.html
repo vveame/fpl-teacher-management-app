@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %} Planifier {% endblock %}
+{% block extra_css %} 
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ajout.css') }}">
+{% endblock %}
+{% block content %}
+<div class="container">
+    <form method="post">
+        <h1>Planification des activités pédagogiques</h1>
+        <h2>{{module.intitule}}</h2>
+        {% if documents %}
+            <h5 style="color: red;">**Mode de modification**</h5>
+        {% endif %}
+        <div class="form-section">
+            <h3>Cours</h3>
+            <div class="form-group">
+                <label for="title_cours">Titre</label>
+                <input type="text" id="title_cours" name="title_cours" 
+                {% if documents %}
+                {% for document in documents %}
+                {% if document.type == 'cours' %}
+                    value="{{document.intitule}}"
+                {% endif %}
+                {% endfor %}
+                {% endif %}>
+            </div>
+            <div class="form-group">
+                <label for="contenu_cours">Contenu</label>
+                <textarea id="contenu_cours" name="contenu_cours" >{% if documents %}{% for document in documents %}{% if document.type == 'cours' %}{{document.contenu }}{% endif %}{% endfor %}{% endif %}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="volume_cours">Volume horaire</label>
+                <input type="number" id="volume_cours" name="volume_cours" 
+                {% if documents %}
+                {% for document in documents %}
+                {% if document.type == 'cours' %}
+                    value="{{document.volume}}"
+                {% endif %}
+                {% endfor %}
+                {% endif %}>
+            </div>
+        </div>
+        <div class="form-section">
+            <h3>Travaux dirigés</h3>
+            <div class="form-group">
+                <label for="title_td">Titre</label>
+                <input type="text" id="title_td" name="title_td" 
+                {% if documents %}
+                {% for document in documents %}
+                {% if document.type == 'td' %}
+                    value="{{document.intitule}}"
+                {% endif %}
+                {% endfor %}
+                {% endif %}>
+            </div>
+            <div class="form-group">
+                <label for="contenu_td">Contenu</label>
+                <textarea id="contenu_td" name="contenu_td" >{% if documents %}{% for document in documents %}{% if document.type == 'td' %}{{document.contenu }}{% endif %}{% endfor %}{% endif %}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="volume_td">Volume horaire</label>
+                <input type="number" id="volume_td" name="volume_td" 
+                {% if documents %}
+                {% for document in documents %}
+                {% if document.type == 'td' %}
+                    value="{{document.volume}}"
+                {% endif %}
+                {% endfor %}
+                {% endif %}>
+            </div>
+        </div>
+        <div class="form-section">
+            <h3>Travaux pratiques</h3>
+            <div class="form-group">
+                <label for="title_tp">Titre</label>
+                <input type="text" id="title_tp" name="title_tp" 
+                {% if documents %}
+                {% for document in documents %}
+                {% if document.type == 'tp' %}
+                    value="{{document.intitule}}"
+                {% endif %}
+                {% endfor %}
+                {% endif %}>
+            </div>
+            <div class="form-group">
+                <label for="contenu_tp">Contenu</label>
+                <textarea id="contenu_tp" name="contenu_tp" >{% if documents %}{% for document in documents %}{% if document.type == 'tp' %}{{document.contenu }}{% endif %}{% endfor %}{% endif %}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="volume_tp">Volume horaire</label>
+                <input type="number" id="volume_tp" name="volume_tp" 
+                {% if documents %}
+                {% for document in documents %}
+                {% if document.type == 'tp' %}
+                    value="{{document.volume}}"
+                {% endif %}
+                {% endfor %}
+                {% endif %}>
+            </div>
+        </div>
+        <button type="submit">Sauvegarder</button>
+    </form>
+</div>
+{% endblock %}

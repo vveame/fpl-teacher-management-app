@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %} {{ module.code }} {% endblock %}
+{% block content %}
+<div class="tab_box">
+    <button class="tab_btn active">Description</button>
+    <button class="tab_btn">Activités pédagogiques</button>
+    <button class="tab_btn">Volume Horaire</button>
+</div>
+<div class="contents">
+    <div class="container">
+        <div class="tab-content active form-section">
+            <h2>Description succinte du module</h2>
+            <div class="form-group">
+                <label for="code">Numéro d’ordre :</label>
+                <span id="code">{{module.code}}</span>
+            </div>
+            <div class="form-group">
+                <label for="intitule">Intitulé :</label>
+                <span id="intitule">{{module.intitule}}</span>
+            </div>
+            <div class="form-group">
+                <label for="departement" >Département :</label>
+                <span id="departement" >{{module.departement_name}}</span>
+            </div>
+            <div class="form-group">
+                <label for="filiere" >Filière :</label>
+                <span id="filiere" >{{module.filiere_name}}</span>
+            </div>
+            <div class="form-group">
+                <label for="semester" >Semestre :</label>
+                <span id="semester" >S{{module.semester}}</span>
+            </div>
+            <div class="form-group">
+                <label for="type" >Nature :</label>
+                <span id="type" >{{module.type}}</span>
+            </div>
+            <div class="form-group">
+                <label for="credit" >Nombre de crédits :</label>
+                <span id="credit" >{{module.credit}}</span>
+            </div>
+            <div class="form-group responsibility-info">
+                <label for="langue" >Langue(s) d’enseignement :</label>
+                {% for l in module.langue %}
+                    <li id="langue" >{{l}} </li>
+                {% endfor %}
+            </div>
+            <div class="form-group">
+                <label for="mode"> Mode d'enseignement :</label>
+                <span id="mode" >{{module.mode}}</span>
+            </div>
+            <div class="form-group">
+                <label for="enseignement">Nom et Prénom du Coordonnateur :</label>
+                <span id="enseignement" >
+                    {% if module.get_coord() and module.isAff == 2 %}
+                        {{module.get_coord().lastname}} {{module.get_coord().firstname}}
+                    {% else %}
+                        <span style="color: red;">NONE</span>
+                    {% endif %}
+                </span>
+            </div>
+            <div class="form-group">
+                <label for="objectifs">Objectifs du module :</label>
+                <p class="container" id="objectifs" >
+                    {% if module.objectifs %}
+                        {{module.objectifs}}
+                    {% else %}
+                        <span style="color: red;">NONE</span>
+                    {% endif %}
+                </p>
+            </div>
+            <div class="form-group">
+                <label for="description"> Déscription du contenu du module :</label>
+                <p class="container" id="description" >
+                    {% if module.description %}
+                        {{module.description}}
+                    {% else %}
+                        <span style="color: red;">NONE</span>
+                    {% endif %}
+                </p>
+            </div>
+            <div class="form-group">
+                <label for="prerequi">Prérequi pédagogique :</label>
+                <span id="prerequi" >
+                    {% if module.prerequi %}
+                        {{module.prerequi}}
+                    {% else %}
+                        <span style="color: red;">NONE</span>
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+        {% if documents %}
+        <div class="tab-content form-section">
+            {% for document in documents %}
+            {% if document.type == 'cours' %}
+            <div class="form-group">
+                <h2 class="sous-titre">Cours</h2>
+                <label for="titre">Titre :</label>
+                <span id="titre" >{{document.intitule}}</span>
+            </div>
+            <div class="form-group">
+                <label for="contenu">Contenu</label>
+                <p id="contenu" >{{document.contenu}}</p class="container">
+            </div>
+            {% endif %}
+            {% if document.type == 'td' %}
+            <div class="form-group">
+                <h2 class="sous-titre">TDs</h2>
+                <label for="titre">Titre :</label>
+                <span id="titre" >{{document.intitule}}</span>
+            </div>
+            <div class="form-group">
+                <label for="contenu">Contenu</label>
+                <p id="contenu" >{{document.contenu}}</p>
+            </div>
+            {% endif %}
+            {% if document.type == 'td' %}
+            <div class="form-group">
+                <h2 class="sous-titre">TPs</h2>
+                <label for="titre">Titre :</label>
+                <span id="titre" >{{document.intitule}}</span>
+            </div>
+            <div class="form-group">
+                <label for="contenu">Contenu</label>
+                <p id="contenu" >{{document.contenu}}</p>
+            </div>
+            {% endif %}
+        </div>
+        <div class="tab-content form-section">
+            <h2>Volume horaire des activités pédagogiques du module</h2>
+            <div class="form-group">
+                <label for="volume">Volume horaire du module :</label>
+                <span id="volume" >{{volume}}</span>
+            </div>
+            <div class="form-group">
+                <label for="table">Répartition du volume par activité d'enseignanement :</label>
+                <table>
+                    <thead></thead>
+                    <tbody>
+                        <tr>
+                            <th></th>
+                            <th colspan="3">Activités pédagogiques</th>
+                        </tr>
+                        <tr>
+                            <th></th>
+                            <th>Cours</th>
+                            <th>TDs</th>
+                            <th>TPs</th>
+                        </tr>
+                        <tr>
+                            <td>Volume horaire</td>
+                            {% if document.type == 'cours' %}
+                            <td>{{document.volume}}</td>
+                            {% endif %}
+                            {% if document.type == 'td' %}
+                            <td>{{document.volume}}</td>
+                            {% endif %}
+                            {% if document.type == 'tp' %}
+                            <td>{{document.volume}}</td>
+                            {% endif %}
+                        </tr>
+                        <tr>
+                            <td>Pourcentage %</td>
+                            {% if document.type == 'cours' %}
+                            <td>{{document.pourcentage}} %</td>
+                            {% endif %}
+                            {% if document.type == 'td' %}
+                            <td>{{document.pourcentage}} %</td>
+                            {% endif %}
+                            {% if document.type == 'tp' %}
+                            <td>{{document.pourcentage}} %</td>
+                            {% endif %}
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+            <span style="color: red;">Aucune planification effectuée.</span>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

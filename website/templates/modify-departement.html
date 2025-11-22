@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %} {{departement.intitule}} {% endblock %}
+{% block extra_css %} 
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ajout.css') }}">
+{% endblock %}
+{% block content %}
+<div class="container">
+    <form method="post">
+        <h1>Département Form</h1>
+        <div class="form-section">
+            <div class="form-group">
+                <label for="intitule">Intitulé :</label>
+                <input id="intitule" name="intitule" type="text" placeholder="intitule..." value="{{departement.intitule}}">
+            </div>
+            <div class="form-group">
+                <label for="enseignant">Chef de département :</label>
+                <table>
+                    <tr>
+                        <th></th>
+                        <th>Nom</th>
+                        <th>Prenom</th>
+                        <th>Grade</th>
+                    </tr>
+                    {% for enseignant in all_enseignants %}
+                    <tr>
+                        <td>
+                            <input id="responsibility" type="radio" name="enseignant" value="{{enseignant._id}}" onclick="toggleMoreFields0()"
+                            {% if departement.get_chef() and departement.get_chef()._id == enseignant._id %} checked {% endif %}>
+                        </td>
+                        <td>{{ enseignant.lastname }}</td>
+                        <td>{{ enseignant.firstname }}</td>
+                        <td>{{ enseignant.grade }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+            <div class="form-group" id="date_debut_group" style="display:none;">
+                <label for="date_debut_resp">Date début <span style="color: red;" >*</span></label>
+                <input type="date" id="date_debut_resp" name="date_debut_resp" value="{{registed_responsibility.date_debut}}">
+            </div>
+            <div class="form-group" id="date_fin_group" style="display:none;">
+                <label for="date_fin_resp">Date fin <span style="color: red;" >*</span></label>
+                <input type="date" id="date_fin_resp" name="date_fin_resp" value="{{registed_responsibility.date_fin}}">
+            </div>
+        </div>
+        <button type="submit">Modifier Departement</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %} Enseignants {% endblock %}
+{% block content %}
+<label class="title">Gestion des enseignants</label>
+    <table id="mytable">
+        <thead>
+            <tr>
+                <td>
+                    <input type="text" class="search-bar" id="search0" onkeyup="filterTable(0)" placeholder="Search by last name...">
+                </td>
+                <td>
+                    <input type="text" class="search-bar" id="search1" onkeyup="filterTable(1)" placeholder="Search by first name...">
+                </td>
+                <td>
+                    <input type="text" class="search-bar" id="search2" onkeyup="filterTable(2)" placeholder="Search by grade...">
+                </td>
+                <td>
+                    <input type="text" class="search-bar" id="search3" onkeyup="filterTable(3)" placeholder="Search by email...">
+                </td>
+                <td></td>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>Grade</th>
+                <th>Email</th>
+                <th></th>
+            </tr>
+{% if no_enseignants_found %}
+    <tr>
+        <td style="color: red; font-weight: bold;" colspan="5">Aucun enseignant dans votre département.</td>
+    </tr>
+{% else %}
+            {% for enseignant in all_enseignants %}
+                <tr>
+                    <td>{{ enseignant.lastname }}</td>
+                    <td>{{ enseignant.firstname }}</td>
+                    <td>{{ enseignant.grade }}</td>
+                    <td>{{ enseignant.email }}</td>
+                    <td class="button-container">
+                        <a class="button view-button" href="{{ url_for('views.profil_enseignant', data=enseignant._id) }}" role="button"></a>
+                        <a class="button mod-button" href="{{ url_for('views.modify_enseignant', data=enseignant._id) }}" role="button"></a>
+                    </td>
+                </tr>
+            {% endfor %}
+{% endif %}
+        </tbody>
+    </table>
+{% endblock %}

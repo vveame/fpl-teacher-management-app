@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %} Ajouter Département {% endblock %}
+{% block extra_css %} 
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ajout.css') }}">
+{% endblock %}
+{% block content %}
+<div class="container">
+    <form method="post">
+        <h1>Département Form</h1>
+        <div class="form-section">
+            <div class="form-group">
+                <label for="intitule">Intitulé:</label>
+                <input id="intitule" name="intitule" type="text" placeholder="intitule..." required>
+            </div>
+        </div>
+        <button type="submit">Ajouter Departement</button>
+    </form>
+</div>
+{% endblock %}

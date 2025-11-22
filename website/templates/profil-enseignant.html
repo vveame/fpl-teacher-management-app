@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block title %} Prof. {{enseignant.lastname}} {{enseignant.firstname}} {% endblock %}
+{% block content %}
+<div class="tab_box">
+    <button class="tab_btn active">Informations personnelles</button>
+    <button class="tab_btn">Informations professionnelles</button>
+    <button class="tab_btn">Informations pédagogiques</button>
+    <button class="tab_btn">Recherche scientifique</button>
+    {% if user.role == 'enseignant' %}
+        <a class="button mod-button" href="{{ url_for('views.modify_enseignant', data=enseignant._id) }}" role="button"></a>
+    {% endif %}
+</div>
+<div class="contents">
+    <div class="profile">
+        <img src="static/png/Profile-Picture.jpg" alt="Profile Picture" class="profile-picture">
+        <div class="profile-name">
+            <h3>{{enseignant.lastname}} {{enseignant.firstname}}</h3>
+        </div>
+    </div>
+    <div class="container">
+        <div class="tab-content active form-section">
+            <h2>Informations personnelles</h2>
+            <div class="form-group">
+                <label for="lastname">Nom :</label>
+                <span id="lastname">{{enseignant.lastname}}</span>
+            </div>
+            <div class="form-group">
+                <label for="firstname">Prénom :</label>
+                <span id="firstname">{{enseignant.firstname}}</span>
+            </div>
+            <div class="form-group">
+                <label for="sexe">Sexe :</label>
+                <span id="sexe">{{enseignant.sexe}}</span>
+            </div>
+            <div class="form-group">
+                <label for="birthday">Date de naissance :</label>
+                <span id="birthday">{{enseignant.birthday}}</span>
+            </div>
+            <div class="form-group">
+                <label for="family">Situation familiale :</label>
+                <span id="family">{{enseignant.family}}</span>
+            </div>
+            <div class="form-group">
+                <label for="mobile">Tel :</label>
+                <span id="mobile">{{enseignant.mobile}}</span>
+            </div>
+            <div class="form-group">
+                <label for="email">Email institutionnel :</label>
+                <span id="email">{{enseignant.email}}</span>
+            </div>
+            <div class="form-group">
+                <label for="address">Adresse :</label>
+                <span id="address">{{enseignant.address}}</span>
+            </div>
+        </div>
+        <div class="tab-content form-section">
+            <div class="form-section">
+                <h2>Informations Professionnelles</h2>
+                <div class="form-group">
+                    <label for="recruitment_date">Date de recrutement :</label>
+                    <span id="recruitment_date">{{enseignant.recruitment_date}}</span>
+                </div>
+                <div class="form-group">
+                    <label for="grade">Grade :</label>
+                    {% if enseignant.grade == 'MC_A' %}
+                    <span id="grade"> Maître de Conférences (MC) - Grade A </span>
+                    {% elif enseignant.grade == 'MC_B' %}
+                    <span id="grade"> Maître de Conférences (MC) - Grade B </span>
+                    {% elif enseignant.grade == 'MC_C' %}
+                    <span id="grade"> Maître de Conférences (MC) - Grade C </span>
+                    {% elif enseignant.grade == 'MCH_A' %}
+                    <span id="grade"> Maître de Conférences Habilité (MCH) - Grade A </span>
+                    {% elif enseignant.grade == 'MCH_B' %}
+                    <span id="grade"> Maître de Conférences Habilité (MCH) - Grade B </span>
+                    {% elif enseignant.grade == 'MCH_C' %}
+                    <span id="grade"> Maître de Conférences Habilité (MCH) - Grade C </span>
+                    {% elif enseignant.grade == 'PES_A' %}
+                    <span id="grade"> Professeur de l’Enseignement Supérieur (PES) - Grade A</span>
+                    {% elif enseignant.grade == 'PES_B' %}
+                    <span id="grade">Professeur de l’Enseignement Supérieur (PES) - Grade B</span>
+                    {% elif enseignant.grade == 'PES_C' %}
+                    <span id="grade">Professeur de l’Enseignement Supérieur (PES) - Grade C</span>
+                    {% elif enseignant.grade == 'PES_D' %}
+                    <span id="grade">Professeur de l’Enseignement Supérieur (PES) - Grade D</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="tab-content form-section">
+            <div class="form-section">
+                <h2>Informations Pédagogiques</h2>
+                <div class="form-group">
+                    <label for="departement">Département :</label>
+                    <span id="departement">{{enseignant.departement_name}}</span>
+                </div>
+                <div class="form-group">
+                    <label for="specialty">Spécialité :</label>
+                    <span id="specialty">{{responsibility.specialty}}</span>
+                </div>
+                <div class="responsibility-info">
+                    <div class="form-group">
+                        <label for="responsibility">Responsabilités pédagogiques :</label>
+                        {% if responsibility.type == 'ChefFil' %}
+                        <span id="responsibility">Coordonnateur de filière</span>
+                        {% elif responsibility.type == 'ChefDep' %}
+                        <span id="responsibility">Chef de département</span>
+                        {% else %}
+                        <span id="responsibility" style="color: red;">None</span>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <li>
+                            <label for="date_debut_resp">Date début :</label>
+                            <span id="date_debut_resp">{{responsibility.date_debut}}</span>
+                        </li>
+                    </div>
+                    <div class="form-group">
+                        <li>
+                            <label for="date_fin_resp">Date fin :</label>
+                            <span id="date_fin_resp">{{responsibility.date_fin}}</span>
+                        </li>
+                    </div>
+                </div>
+                <div class="responsibility-info">
+                    <div class="form-group">
+                        <label for="modules">Modules affiliés :</label>
+                        <table id="mytable">
+                            <thead>
+                                <tr>
+                                    <td>
+                                        <select id="departement" name="filiere" onchange="filterTableByDepartment()">
+                                            <option value="All">All</option>
+                                                {% for filiere in all_filieres %}
+                                                    <option value="{{ filiere._id }}">{{ filiere.intitule }}</option>
+                                                {% endfor %}
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="search-bar" id="search1" onkeyup="filterTable(1)" placeholder="Search by code...">
+                                    </td>
+                                    <td>
+                                        <input type="text" class="search-bar" id="search2" onkeyup="filterTable(2)" placeholder="Search by name...">
+                                    </td>
+                                    <td>
+                                        <input type="text" class="search-bar" id="search3" onkeyup="filterTable(3)" placeholder="Search by year...">
+                                    </td>
+                                    <td></td>
+                                </tr>
+                            </thead>
+                            <tbody id="enseignants-table-body">
+                                <tr>
+                                    <th>Filière</th>
+                                    <th>Numéro d’ordre</th>
+                                    <th>Intitulé</th>
+                                    <th>Année universitaire</th>
+                                    <th></th>
+                                </tr>
+                        {% if no_modules_found %}
+                                <tr>
+                                    <td style="color: red; font-weight: bold;" colspan="6">Aucun module assigné.</td>
+                                </tr>
+                        {% else %}
+                                {% for module in modules %}
+                                    <tr data-department="{{ module.filiere }}">
+                                        <td>{{module.filiere_name}}</td>
+                                        <td>{{module.code}}</td>
+                                        <td>{{module.intitule}}</td>
+                                        <td></td>
+                                        <td class="button-container">
+                                            <a class="button view-button" href="{{url_for('views.view_module', data=module._id)}}" role="button"></a>
+                                            {% if user.role == 'doyen' or user.role == 'ChefDep' %}
+                                            <form action="{{url_for('views.desassigner_module')}}" method="post" onsubmit="return confirm('Are you sure you want to confirm this operation?')">
+                                                <input type="hidden" name="module_id" value="{{ module._id }}">
+                                                <button type="submit" class="button refuse-button" title="Supprimer Module"></button>
+                                            </form>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                        {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="tab-content form-section">
+            <div class="form-section">
+                <h2>Recherche Scientifique</h2>
+                <div class="form-group">
+                    <label for="intitule_recherche">Intitulé :</label>
+                    <span id="intitule">{{research.intitule}}</span>
+                </div>
+                <div class="form-group">
+                    <label for="etablissement_recherche">Etablissement d’attache :</label>
+                    <span id="etablissement_recherche">{{research.etablissement}}</span>
+                </div>
+                <div class="form-group responsibility-info">
+                    <label for="publication_recherche">Publications scientifique</label>
+                    <p id="date_fin_resp" class="container">{{research.publications}}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

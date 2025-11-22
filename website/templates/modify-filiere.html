@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %} {{filiere.abbreviation}} {% endblock %}
+{% block extra_css %} 
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ajout.css') }}">
+{% endblock %}
+{% block content %}
+<div class="container">
+    <form method="post">
+        <h1>Filière Form</h1>
+        <div class="form-section">
+            <div class="form-group">
+                <label for="filiere_intitule">Intitulé</label>
+                <input type="text" id="filiere_intitule" name="filiere_intitule" value="{{filiere.intitule}}">
+            </div>
+            <div class="form-group">
+                <label for="filiere_type">Type</label>
+                <select id="filiere_type" name="filiere_type">
+                    <option value="None">--None--</option>
+                    <option value="LF" {% if filiere.type == 'LF' %} selected {% endif %}>Licence fondamentale</option>
+                    <option value="LP" {% if filiere.type == 'LP' %} selected {% endif %}>Licence Professionnelle</option>
+                    <option value="M" {% if filiere.type == 'M' %} selected {% endif %}>Master</option>
+                    <option value="MS" {% if filiere.type == 'MS' %} selected {% endif %}>Master spécialisé</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="filiere_departement">Département</label>
+                <select name="filiere_departement" id="filiere_departement">
+                    <option value="None">--None--</option>
+                    {% for departement in all_departements %}
+                        <option value="{{ departement._id }}" {% if filiere.departement == departement._id %} selected {% endif %}>{{ departement.intitule }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="filiere_context">Présentation</label>
+                <textarea id="filiere_context" name="filiere_context"> {{filiere.context}}</textarea>
+            </div>
+        </div>
+        <button type="submit">Submit</button>
+    </form>
+</div>
+{% endblock %}

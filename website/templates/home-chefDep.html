@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %} Page Chef {% endblock %}
+{% block extra_css %} 
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+{% endblock %}
+{% block content %}
+<h1>Bienvenu, Mr. {{ user.lastname }}.</h1>
+<div class="main-content">
+    <div class="container2">
+        <a href="/profil_enseignant?data={{user.enseignant}}" class="round-button">
+            <img src="{{ url_for('static', filename='png/user.png') }}" alt="Mon profil">
+            <span>Mon Profil</span>
+        </a>
+        <a href="/enseignants_departement?data={{user.enseignant}}" class="round-button">
+            <img src="{{ url_for('static', filename='png/people.png') }}" alt="Enseignants">
+            <span>Enseignants</span>
+        </a>
+        <a href="/modules_departement?data={{user.enseignant}}" class="round-button">
+            <img src="{{ url_for('static', filename='png/research.png') }}" alt="Modules">
+            <span>Modules</span>
+        </a>
+    </div>
+</div>
+{% endblock %}

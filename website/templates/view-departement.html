@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% block title %} {{departement.intitule}} {% endblock %}
+{% block content %}
+<div class="tab_box">
+    <button class="tab_btn active">Accueil</button>
+    <button class="tab_btn">Enseignants</button>
+    <button class="tab_btn">Filieres</button>
+    <button class="tab_btn">Modules</button>
+</div>
+<div class="contents">
+    <div class="container">
+        <div class="tab-content active form-section">
+            <h2>Accueil</h2>
+            <div class="form-group">
+                <label for="intitule">Intitulé :</label>
+                <span id="intitule">{{departement.intitule}}</span>
+            </div>
+            <div class="form-group">
+                <label for="chefDep">Chef de département :</label>
+                <span id="chefDep">
+                    {% if departement.get_chef() %}
+                        {{departement.get_chef().lastname }} {{departement.get_chef().firstname }}
+                    {% else %}
+                        <span style="color: red;">NONE</span>
+                    {% endif %}
+                </span>
+            </div>
+            <div class="form-group">
+                <label for="nombre_enseignants">Nombre d'enseignants :</label>
+                {% if enseignant_count == 0 %}
+                    <span id="nombre_enseignants" style="color: red;">
+                {% else %}
+                    <span id="nombre_enseignants">
+                {% endif %}
+                    {{enseignant_count}}
+                    </span>
+            </div>
+            <div class="form-group">
+                <label for="nombre_filieres">Nombre de filières :</label>
+                {% if filiere_count == 0 %}
+                    <span id="nombre_filieres" style="color: red;">
+                {% else %}
+                    <span id="nombre_filieres">
+                {% endif %}
+                    {{filiere_count}}
+                    </span>
+            </div>
+            <div class="form-group">
+                <label for="nombre_modules">Nombre de modules :</label>
+                {% if module_count == 0 %}
+                    <span id="nombre_modules" style="color: red;">
+                {% else %}
+                    <span id="nombre_modules">
+                {% endif %}
+                    {{module_count}}
+                    </span>
+            </div>
+        </div>
+        <div class="tab-content form-section">
+            <h2>Enseignants</h2>
+            <div class="form-group">
+                <table id="mytable">
+                    <thead>
+                        <tr>
+                            <td>
+                                <input type="text" class="search-bar" id="search0" onkeyup="filterTable(0)" placeholder="Search by last name...">
+                            </td>
+                            <td>
+                                <input type="text" class="search-bar" id="search1" onkeyup="filterTable(1)" placeholder="Search by first name...">
+                            </td>
+                            <td>
+                                <input type="text" class="search-bar" id="search2" onkeyup="filterTable(2)" placeholder="Search by grade...">
+                            </td>
+                            <td>
+                                <input type="text" class="search-bar" id="search3" onkeyup="filterTable(3)" placeholder="Search by email...">
+                            </td>
+                            <td></td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Prénom</th>
+                            <th>Grade</th>
+                            <th>Email</th>
+                            <th></th>
+                        </tr>
+                        {% set matching_enseignants = all_enseignants | selectattr('departement', 'equalto', departement._id) | list %}
+                        {% if matching_enseignants %}
+                            {% for enseignant in matching_enseignants %}
+                                <tr>
+                                    <td>{{enseignant.lastname}}</td>
+                                    <td>{{enseignant.firstname}}</td>
+                                    <td>{{enseignant.grade}}</td>
+                                    <td>{{enseignant.email}}</td>
+                                    <td class="button-container">
+                                        <a class="button view-button" href="/profil_enseignant?data={{ enseignant._id }}" role="button"></a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="4" style="color: red; font-weight: bold;">Aucun enseignant disponible</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="tab-content form-section">
+            <h2>Filières</h2>
+            <div class="form-group">
+                <table id="mytable">
+                    <thead>
+                        <tr>
+                            <td>
+                                <input type="text" class="search-bar" id="search0" onkeyup="filterTable(0)" placeholder="Search by name...">
+                            </td>
+                            <td>
+                                <input type="text" class="search-bar" id="search1" onkeyup="filterTable(1)" placeholder="Search by type...">
+                            </td>
+                            <td>
+                                <input type="text" class="search-bar" id="search2" onkeyup="filterTable(2)" placeholder="Search by chef filiere...">
+                            </td>
+                            <td></td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th>Intitulé</th>
+                            <th>Type</th>
+                            <th>Chef de filière</th>
+                            <th></th>
+                        </tr>
+                        {% set matching_filieres = all_filieres | selectattr('departement', 'equalto', departement._id) | list %}
+                        {% if matching_filieres %}
+                            {% for filiere in matching_filieres %}
+                                <tr>
+                                    <td>{{ filiere.intitule }}</td>
+                                    <td>
+                                        {% if filiere.type == 'LF' %}
+                                            Licence fondamentale
+                                        {% elif filiere.type == 'LP' %}
+                                            Licence Professionnelle
+                                        {% elif filiere.type == 'M' %}
+                                            Master
+                                        {% else %}
+                                            Master spécialisé
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if filiere.get_chef() %}
+                                            {{ filiere.get_chef().lastname }} {{ filiere.get_chef().firstname }}
+                                        {% else %}
+                                            <span style="color: red;">NONE</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="button-container">
+                                        <a class="button view-button" href="/view_filiere?data={{ filiere._id }}" role="button"></a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="4" style="color: red; font-weight: bold;">Aucun filière disponible</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="tab-content form-section">
+            <h2>Modules</h2>
+            <div class="form-group">
+                <table id="mytable">
+                    <thead>
+                        <tr>
+                            <td>
+                                <select id="departement" name="filiere" onchange="filterTableByDepartment()">
+                                    <option value="All">All</option>
+                                        {% for filiere in all_filieres %}
+                                            <option value="{{ filiere._id }}">{{ filiere.intitule }}</option>
+                                        {% endfor %}
+                                </select>
+                            </td>
+                            <td>
+                                <input type="text" class="search-bar" id="search1" onkeyup="filterTable(1)" placeholder="Search by code...">
+                            </td>
+                            <td>
+                                <input type="text" class="search-bar" id="search2" onkeyup="filterTable(2)" placeholder="Search by name...">
+                            </td>
+                            <td>
+                                <input type="text" class="search-bar" id="search3" onkeyup="filterTable(3)" placeholder="Search by coordonnateur...">
+                            </td>
+                            <td></td>
+                        </tr>
+                    </thead>
+                    <tbody id="enseignants-table-body">
+                        <tr >
+                            <th>Filière</th>
+                            <th>Numéro d'ordre</th>
+                            <th>Intitulé</th>
+                            <th>Coordonnateur</th>
+                            <th></th>
+                        </tr>
+                        {% set matching_modules = all_modules | selectattr('departement', 'equalto', departement._id) | list %}
+                        {% if matching_modules %}
+                            {% for module in matching_modules %}
+                                <tr data-department="{{ module.filiere }}">
+                                    <td>{{module.filiere_name}}</td>
+                                    <td>{{module.code}}</td>
+                                    <td>{{module.intitule}}</td>
+                                    <td>
+                                        {% if module.get_coord() and module.isAff == 2 %}
+                                            {{module.get_coord().lastname}} {{module.get_coord().firstname}}
+                                        {% else %}
+                                            <span style="color: red;">NONE</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="button-container">
+                                        <a class="button view-button" href="/view_module?data={{ module._id }}" role="button"></a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="5" style="color: red; font-weight: bold;">Aucun module disponible</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+        {% block extra_css %} {% endblock %}
+        <title> {% block title %} {% endblock %}</title>
+    </head>
+    <body>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        {% if category == 'error' %}
+        <span id="alert">
+        <div class="alert alert-danger" role="alert"> {{ message }} </div>
+        <button class="close closeposition" onclick=dismissAlert(this)>
+            <span aria-hidden="true"> &times; </span>
+        </button>
+        </span>
+        {% elif category == 'success' %}
+        <span id="alert">
+        <div class="alert alert-success" role="alert"> {{ message }} </div>
+        <button class="close closeposition" onclick=dismissAlert(this)>
+            <span aria-hidden="true"> &times; </span>
+        </button>
+        </span>
+        {% endif %}
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+        <!--<img class="logo" src="{{ url_for('static', filename='png/fpl.png') }}" alt="Logo">-->
+        <nav class="navbar">
+        {% if user.is_authenticated %}
+            {% if user.role == 'admin' %}
+                <a class="button" href="/users">Users</a>
+            {% elif user.role == 'doyen' %}
+                <a class="button" href="/">Accueil</a>
+                <a class="button" href="/departements">Départements</a>
+                <a class="button" href="/enseignants">Enseignants</a>
+                <a class="button" href="/filieres">Filières</a>
+                <a class="button" href="/modules">Modules</a>
+            {% elif user.role == 'ChefDep' %}
+                <a class="button" href="/">Accueil</a>
+                <a class="button" href="/profil_enseignant?data={{user.enseignant}}">Mon profil</a>
+                <a class="button" href="/enseignants_departement?data={{user.enseignant}}">Enseignants</a>
+                <a class="button" href="/modules_departement?data={{user.enseignant}}">Modules</a>
+            {% endif %}
+            <a class="button logout" href="/logout">Logout</a>
+        {% else %}
+        <a class="button" id="login" href="/login">Login</a>       
+        {% endif %}
+        </nav>
+        {% block content %}{% endblock %}
+        <script type="text/javascript" src="{{ url_for('static', filename='js/base.js') }}"></script>
+    </body>
+</html>
